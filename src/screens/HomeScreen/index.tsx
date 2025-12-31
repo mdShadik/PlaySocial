@@ -1,9 +1,13 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 
 export const HomeScreen: React.FC = () => {
   const { user, signOut } = useAuth();
+  const { theme } = useTheme();
+
+  const styles = createStyles(theme);
 
   return (
     <View style={styles.container}>
@@ -23,18 +27,19 @@ export const HomeScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: any) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 20,
+    color: theme.colors.text,
   },
   avatar: {
     width: 80,
@@ -46,20 +51,21 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '600',
     marginBottom: 5,
+    color: theme.colors.text,
   },
   email: {
     fontSize: 16,
-    color: '#666',
+    color: theme.colors.textSecondary,
     marginBottom: 30,
   },
   signOutButton: {
-    backgroundColor: '#dc3545',
+    backgroundColor: theme.colors.error,
     paddingHorizontal: 30,
     paddingVertical: 12,
     borderRadius: 8,
   },
   signOutText: {
-    color: 'white',
+    color: theme.colors.buttonText,
     fontSize: 16,
     fontWeight: '600',
   },

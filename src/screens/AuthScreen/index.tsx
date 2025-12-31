@@ -2,8 +2,13 @@ import React from 'react';
 import { View, Text, StyleSheet, Alert } from 'react-native';
 import { GoogleSignInButton } from '../../components/auth/GoogleSigninButton';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
+
 export const AuthScreen: React.FC = () => {
   const { error, clearError } = useAuth();
+  const { theme } = useTheme();
+
+  const styles = createStyles(theme);
 
   React.useEffect(() => {
     if (error) {
@@ -25,23 +30,24 @@ export const AuthScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (theme: any) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: theme.colors.background,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 10,
     textAlign: 'center',
+    color: theme.colors.text,
   },
   subtitle: {
     fontSize: 16,
-    color: '#666',
+    color: theme.colors.textSecondary,
     marginBottom: 40,
     textAlign: 'center',
   },

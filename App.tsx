@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { StatusBar, useColorScheme } from 'react-native';
+import { StatusBar } from 'react-native';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
@@ -9,8 +10,8 @@ import { configureGoogleSignIn } from './src/config/google';
 configureGoogleSignIn();
 
 const AppContent: React.FC = () => {
-  const isDarkMode = useColorScheme() === 'dark';
   const { isAuthenticated, isLoading } = useAuth();
+  const { isDark, theme } = useTheme();
 
   if (isLoading) {
     return null; // Or your loading component
@@ -18,7 +19,10 @@ const AppContent: React.FC = () => {
 
   return (
     <>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+      <StatusBar 
+        barStyle={isDark ? 'light-content' : 'dark-content'} 
+        backgroundColor={theme.colors.background}
+      />
       {isAuthenticated ? <HomeScreen /> : <AuthScreen />}
     </>
   );
@@ -26,9 +30,11 @@ const AppContent: React.FC = () => {
 
 const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 

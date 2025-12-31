@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import { AuthState, AuthContextType, GoogleSignInResponse } from '../types/auth';
 import { SupabaseAuthService } from '../services/auth/supabaseAuth';
+import { authService } from '../services/auth';
 
 // Keep your existing auth reducer
 const authReducer = (state: AuthState, action: any): AuthState => {
@@ -59,8 +60,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           emailVerified: session.user.email_confirmed_at !== null,
         };
         dispatch({ type: 'SET_USER', payload: user });
+        authService.setAuthenticated(true);
       } else if (event === 'SIGNED_OUT') {
         dispatch({ type: 'SIGN_OUT' });
+        authService.setAuthenticated(false);
       }
     });
 
@@ -74,6 +77,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await new Promise(resolve => setTimeout(resolve, 100));
       const user = await SupabaseAuthService.getCurrentUserSafe();
       dispatch({ type: 'SET_USER', payload: user });
+      authService.setAuthenticated(!!user);
     } catch (error) {
       console.log('Auth initialization info:', error);
       dispatch({ type: 'SET_USER', payload: null });
@@ -91,6 +95,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       
       if (result.success && result.user) {
         dispatch({ type: 'SET_USER', payload: result.user });
+        authService.setAuthenticated(true);
         return {
           success: true,
           user: result.user,
@@ -116,6 +121,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       await SupabaseAuthService.signOut();
       dispatch({ type: 'SIGN_OUT' });
+      authService.setAuthenticated(false);
     } catch (error) {
       console.error('Sign-out error:', error);
       dispatch({ type: 'SET_ERROR', payload: 'Sign-out failed' });

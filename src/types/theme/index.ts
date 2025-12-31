@@ -57,5 +57,7 @@ export interface ThemeContextType {
   setThemeMode: (mode: ThemeMode) => void;
   toggleTheme: () => void;
   isDark: boolean;
+  navigationTheme?: any; // React Navigation theme
+  variant?: 'light' | 'dark';
 }
 

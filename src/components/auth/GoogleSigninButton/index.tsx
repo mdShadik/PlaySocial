@@ -18,12 +18,14 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
   const { isDark } = useTheme();
 
   // Use theme-aware color if not explicitly provided
-  const buttonColor = color ?? (isDark ? GoogleSigninButton.Color.Light : GoogleSigninButton.Color.Dark);
+  const buttonColor = color !== undefined 
+    ? color 
+    : (isDark ? GoogleSigninButton.Color.Light : GoogleSigninButton.Color.Dark);
 
   return (
     <GoogleSigninButton
       size={size}
-      color={buttonColor}
+      color={buttonColor as any}
       onPress={signIn}
       disabled={disabled || isLoading}
     />

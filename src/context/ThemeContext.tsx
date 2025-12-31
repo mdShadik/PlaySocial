@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { Appearance } from 'react-native';
+import { DefaultTheme, DarkTheme } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeMode, ThemeContextType, Theme } from '../types/theme';
 import { lightThemeColors, darkThemeColors } from '../config/theme/colors';
@@ -77,13 +78,31 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     isDark,
   };
 
+  // Create navigation theme
+  const navigationTheme = useMemo(() => {
+    const baseTheme = isDark ? DarkTheme : DefaultTheme;
+    return {
+      ...baseTheme,
+      colors: {
+        ...baseTheme.colors,
+        primary: theme.colors.primary,
+        background: theme.colors.background,
+        card: theme.colors.surface,
+        text: theme.colors.text,
+        border: theme.colors.border,
+        notification: theme.colors.accent,
+      },
+    };
+  }, [isDark, theme.colors]);
+
   const value: ThemeContextType = {
     theme,
     themeMode,
     setThemeMode,
     toggleTheme,
     isDark,
-  };
+    navigationTheme,
+  } as ThemeContextType;
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };

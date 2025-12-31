@@ -5,8 +5,10 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { rSpacing, rFontSize, rValue } from '../../utils/responsive';
+import type { RootScreenProps } from '../../navigation/types';
+import { Paths } from '../../navigation/paths';
 
-export const AuthScreen: React.FC = () => {
+export const AuthScreen: React.FC<RootScreenProps<Paths.Login | Paths.Landing>> = () => {
   const { error, clearError } = useAuth();
   const { theme } = useTheme();
   const deviceInfo = useResponsive();

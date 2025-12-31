@@ -4,8 +4,10 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { rSpacing, rFontSize, rValue } from '../../utils/responsive';
+import type { RootScreenProps } from '../../navigation/types';
+import { Paths } from '../../navigation/paths';
 
-export const HomeScreen: React.FC = () => {
+export const HomeScreen: React.FC<RootScreenProps<Paths.Home>> = () => {
   const { user, signOut } = useAuth();
   const { theme } = useTheme();
   const deviceInfo = useResponsive();

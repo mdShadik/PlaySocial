@@ -2,71 +2,86 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useResponsive } from '../../hooks/useResponsive';
+import { rSpacing, rFontSize, rValue } from '../../utils/responsive';
 
 export const HomeScreen: React.FC = () => {
   const { user, signOut } = useAuth();
   const { theme } = useTheme();
+  const deviceInfo = useResponsive();
 
-  const styles = createStyles(theme);
+  const styles = createStyles(theme, deviceInfo);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Welcome!</Text>
-      
-      {user?.photoURL && (
-        <Image source={{ uri: user.photoURL }} style={styles.avatar} />
-      )}
-      
-      <Text style={styles.name}>{user?.displayName || 'User'}</Text>
-      <Text style={styles.email}>{user?.email}</Text>
-      
-      <TouchableOpacity style={styles.signOutButton} onPress={signOut}>
-        <Text style={styles.signOutText}>Sign Out</Text>
-      </TouchableOpacity>
+      <View style={styles.content}>
+        <Text style={styles.title}>Welcome!</Text>
+        
+        {user?.photoURL && (
+          <Image source={{ uri: user.photoURL }} style={styles.avatar} />
+        )}
+        
+        <Text style={styles.name}>{user?.displayName || 'User'}</Text>
+        <Text style={styles.email}>{user?.email}</Text>
+        
+        <TouchableOpacity style={styles.signOutButton} onPress={signOut}>
+          <Text style={styles.signOutText}>Sign Out</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
 
-const createStyles = (theme: any) => StyleSheet.create({
+const createStyles = (theme: any, deviceInfo: any) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    padding: rSpacing(20, 40, 60, deviceInfo.deviceType),
     backgroundColor: theme.colors.background,
   },
+  content: {
+    width: '100%',
+    maxWidth: rValue(400, 600, 800, deviceInfo.deviceType),
+    alignItems: 'center',
+  },
   title: {
-    fontSize: 24,
+    fontSize: rFontSize(24, 32, 40, deviceInfo.deviceType),
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: rSpacing(20, 24, 32, deviceInfo.deviceType),
     color: theme.colors.text,
+    textAlign: 'center',
   },
   avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    marginBottom: 20,
+    width: rValue(80, 120, 150, deviceInfo.deviceType),
+    height: rValue(80, 120, 150, deviceInfo.deviceType),
+    borderRadius: rValue(40, 60, 75, deviceInfo.deviceType),
+    marginBottom: rSpacing(20, 24, 32, deviceInfo.deviceType),
   },
   name: {
-    fontSize: 20,
+    fontSize: rFontSize(20, 24, 28, deviceInfo.deviceType),
     fontWeight: '600',
-    marginBottom: 5,
+    marginBottom: rSpacing(5, 8, 10, deviceInfo.deviceType),
     color: theme.colors.text,
+    textAlign: 'center',
   },
   email: {
-    fontSize: 16,
+    fontSize: rFontSize(16, 18, 20, deviceInfo.deviceType),
     color: theme.colors.textSecondary,
-    marginBottom: 30,
+    marginBottom: rSpacing(30, 40, 50, deviceInfo.deviceType),
+    textAlign: 'center',
   },
   signOutButton: {
     backgroundColor: theme.colors.error,
-    paddingHorizontal: 30,
-    paddingVertical: 12,
-    borderRadius: 8,
+    paddingHorizontal: rSpacing(30, 40, 50, deviceInfo.deviceType),
+    paddingVertical: rSpacing(12, 16, 20, deviceInfo.deviceType),
+    borderRadius: rValue(8, 12, 16, deviceInfo.deviceType),
+    minWidth: rValue(120, 150, 180, deviceInfo.deviceType),
   },
   signOutText: {
     color: theme.colors.buttonText,
-    fontSize: 16,
+    fontSize: rFontSize(16, 18, 20, deviceInfo.deviceType),
     fontWeight: '600',
+    textAlign: 'center',
   },
 });

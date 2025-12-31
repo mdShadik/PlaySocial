@@ -1,5 +1,6 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Home, Mic, Gamepad2, User } from 'lucide-react-native';
 import { useTheme } from '../context/ThemeContext';
 import { FeedScreen } from '../screens/FeedScreen';
 import { VoiceScreen } from '../screens/VoiceScreen';
@@ -36,6 +37,9 @@ export const MainTabs: React.FC = () => {
         options={{
           title: 'Feed',
           tabBarLabel: 'Feed',
+          tabBarIcon: ({ color, size }) => (
+            <Home size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -44,6 +48,9 @@ export const MainTabs: React.FC = () => {
         options={{
           title: 'Voice',
           tabBarLabel: 'Voice',
+          tabBarIcon: ({ color, size }) => (
+            <Mic size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -52,6 +59,9 @@ export const MainTabs: React.FC = () => {
         options={{
           title: 'Play',
           tabBarLabel: 'Play',
+          tabBarIcon: ({ color, size }) => (
+            <Gamepad2 size={size} color={color} />
+          ),
         }}
       />
       <Tab.Screen
@@ -60,6 +70,9 @@ export const MainTabs: React.FC = () => {
         options={{
           title: 'Me',
           tabBarLabel: 'Me',
+          tabBarIcon: ({ color, size }) => (
+            <User size={size} color={color} />
+          ),
         }}
       />
     </Tab.Navigator>

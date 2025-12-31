@@ -1,14 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { Search, MessageCircle, Heart, Share2 } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { rSpacing, rFontSize, rValue } from '../../utils/responsive';
 import type { TabScreenProps } from '../../navigation/types';
 import { Paths } from '../../navigation/paths';
-
-// Simple icons using Text (you can replace with icon library later)
-const SearchIcon = () => <Text style={{ fontSize: 20 }}>🔍</Text>;
-const MessageIcon = () => <Text style={{ fontSize: 20 }}>💬</Text>;
 
 export const FeedScreen: React.FC<TabScreenProps<Paths.Feed>> = () => {
   const { theme } = useTheme();
@@ -23,10 +20,16 @@ export const FeedScreen: React.FC<TabScreenProps<Paths.Feed>> = () => {
         <Text style={styles.headerTitle}>SocioPlay</Text>
         <View style={styles.headerIcons}>
           <TouchableOpacity style={styles.iconButton}>
-            <SearchIcon />
+            <Search 
+              size={rValue(20, 24, 28, deviceInfo.deviceType)} 
+              color={theme.colors.text} 
+            />
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconButton}>
-            <MessageIcon />
+            <MessageCircle 
+              size={rValue(20, 24, 28, deviceInfo.deviceType)} 
+              color={theme.colors.text} 
+            />
           </TouchableOpacity>
         </View>
       </View>
@@ -50,13 +53,28 @@ export const FeedScreen: React.FC<TabScreenProps<Paths.Feed>> = () => {
           </Text>
           <View style={styles.feedItemActions}>
             <TouchableOpacity style={styles.actionButton}>
-              <Text style={styles.actionText}>❤️ 12</Text>
+              <Heart 
+                size={rValue(18, 20, 22, deviceInfo.deviceType)} 
+                color={theme.colors.textSecondary} 
+                style={styles.actionIcon}
+              />
+              <Text style={styles.actionText}>12</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.actionButton}>
-              <Text style={styles.actionText}>💬 5</Text>
+              <MessageCircle 
+                size={rValue(18, 20, 22, deviceInfo.deviceType)} 
+                color={theme.colors.textSecondary} 
+                style={styles.actionIcon}
+              />
+              <Text style={styles.actionText}>5</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.actionButton}>
-              <Text style={styles.actionText}>🔗 Share</Text>
+              <Share2 
+                size={rValue(18, 20, 22, deviceInfo.deviceType)} 
+                color={theme.colors.textSecondary} 
+                style={styles.actionIcon}
+              />
+              <Text style={styles.actionText}>Share</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -74,13 +92,28 @@ export const FeedScreen: React.FC<TabScreenProps<Paths.Feed>> = () => {
           </Text>
           <View style={styles.feedItemActions}>
             <TouchableOpacity style={styles.actionButton}>
-              <Text style={styles.actionText}>❤️ 28</Text>
+              <Heart 
+                size={rValue(18, 20, 22, deviceInfo.deviceType)} 
+                color={theme.colors.textSecondary} 
+                style={styles.actionIcon}
+              />
+              <Text style={styles.actionText}>28</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.actionButton}>
-              <Text style={styles.actionText}>💬 8</Text>
+              <MessageCircle 
+                size={rValue(18, 20, 22, deviceInfo.deviceType)} 
+                color={theme.colors.textSecondary} 
+                style={styles.actionIcon}
+              />
+              <Text style={styles.actionText}>8</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.actionButton}>
-              <Text style={styles.actionText}>🔗 Share</Text>
+              <Share2 
+                size={rValue(18, 20, 22, deviceInfo.deviceType)} 
+                color={theme.colors.textSecondary} 
+                style={styles.actionIcon}
+              />
+              <Text style={styles.actionText}>Share</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -98,13 +131,28 @@ export const FeedScreen: React.FC<TabScreenProps<Paths.Feed>> = () => {
           </Text>
           <View style={styles.feedItemActions}>
             <TouchableOpacity style={styles.actionButton}>
-              <Text style={styles.actionText}>❤️ 45</Text>
+              <Heart 
+                size={rValue(18, 20, 22, deviceInfo.deviceType)} 
+                color={theme.colors.textSecondary} 
+                style={styles.actionIcon}
+              />
+              <Text style={styles.actionText}>45</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.actionButton}>
-              <Text style={styles.actionText}>💬 15</Text>
+              <MessageCircle 
+                size={rValue(18, 20, 22, deviceInfo.deviceType)} 
+                color={theme.colors.textSecondary} 
+                style={styles.actionIcon}
+              />
+              <Text style={styles.actionText}>15</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.actionButton}>
-              <Text style={styles.actionText}>🔗 Share</Text>
+              <Share2 
+                size={rValue(18, 20, 22, deviceInfo.deviceType)} 
+                color={theme.colors.textSecondary} 
+                style={styles.actionIcon}
+              />
+              <Text style={styles.actionText}>Share</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -193,8 +241,14 @@ const createStyles = (theme: any, deviceInfo: any) => StyleSheet.create({
     borderTopColor: theme.colors.border,
   },
   actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rSpacing(4, 6, 8, deviceInfo.deviceType),
     paddingVertical: rSpacing(4, 6, 8, deviceInfo.deviceType),
     paddingHorizontal: rSpacing(8, 12, 16, deviceInfo.deviceType),
+  },
+  actionIcon: {
+    marginRight: rSpacing(2, 4, 6, deviceInfo.deviceType),
   },
   actionText: {
     fontSize: rFontSize(14, 16, 18, deviceInfo.deviceType),

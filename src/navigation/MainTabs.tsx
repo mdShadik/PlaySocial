@@ -12,14 +12,14 @@ import { Paths } from './paths';
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export const MainTabs: React.FC = () => {
-  const { theme, isDark } = useTheme();
+  const { theme, tabBarIconColor, tabBarIconActiveColor } = useTheme();
 
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.primary,
-        tabBarInactiveTintColor: theme.colors.textSecondary,
+        tabBarActiveTintColor: tabBarIconActiveColor || theme.colors.primary,
+        tabBarInactiveTintColor: tabBarIconColor || theme.colors.textSecondary,
         tabBarStyle: {
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.border,

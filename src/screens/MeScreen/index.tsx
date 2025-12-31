@@ -1,16 +1,17 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
-import { Moon, Sun, Monitor, Check } from 'lucide-react-native';
+import { Moon, Sun, Monitor, Check, RotateCcw } from 'lucide-react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { rSpacing, rFontSize, rValue } from '../../utils/responsive';
+import { ColorPicker } from '../../components/common/ColorPicker';
 import type { TabScreenProps } from '../../navigation/types';
 import { Paths } from '../../navigation/paths';
 import type { ThemeMode } from '../../types/theme';
 
 export const MeScreen: React.FC<TabScreenProps<Paths.Me>> = () => {
-  const { theme, themeMode, setThemeMode } = useTheme();
+  const { theme, themeMode, setThemeMode, customColors, setCustomColors, resetCustomColors, isDark } = useTheme();
   const { user, signOut } = useAuth();
   const deviceInfo = useResponsive();
 
@@ -87,6 +88,64 @@ export const MeScreen: React.FC<TabScreenProps<Paths.Me>> = () => {
           </View>
         </View>
 
+        {/* Color Customization Section - Only show in dark mode */}
+        {isDark && (
+          <View style={styles.settingsSection}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Customize Colors</Text>
+              {Object.keys(customColors).length > 0 && (
+                <TouchableOpacity
+                  style={styles.resetButton}
+                  onPress={resetCustomColors}
+                >
+                  <RotateCcw 
+                    size={rValue(18, 20, 22, deviceInfo.deviceType)} 
+                    color={theme.colors.textSecondary} 
+                  />
+                  <Text style={styles.resetButtonText}>Reset</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            <View style={styles.colorCustomizationContainer}>
+              <ColorPicker
+                label="Text Color"
+                value={customColors.textColor || ''}
+                onChange={(color) => setCustomColors({ ...customColors, textColor: color })}
+                placeholder="#FFFFFF"
+              />
+
+              <ColorPicker
+                label="Primary Color"
+                value={customColors.primaryColor || ''}
+                onChange={(color) => setCustomColors({ ...customColors, primaryColor: color })}
+                placeholder="#0A84FF"
+              />
+
+              <ColorPicker
+                label="Secondary Color"
+                value={customColors.secondaryColor || ''}
+                onChange={(color) => setCustomColors({ ...customColors, secondaryColor: color })}
+                placeholder="#FF6B6B"
+              />
+
+              <ColorPicker
+                label="Tab Bar Icon Color (Inactive)"
+                value={customColors.tabBarIconColor || ''}
+                onChange={(color) => setCustomColors({ ...customColors, tabBarIconColor: color })}
+                placeholder="#AEAEB2"
+              />
+
+              <ColorPicker
+                label="Tab Bar Icon Color (Selected)"
+                value={customColors.tabBarIconActiveColor || ''}
+                onChange={(color) => setCustomColors({ ...customColors, tabBarIconActiveColor: color })}
+                placeholder="#0A84FF"
+              />
+            </View>
+          </View>
+        )}
+
         {/* Sign Out Button */}
         <TouchableOpacity style={styles.signOutButton} onPress={signOut}>
           <Text style={styles.signOutText}>Sign Out</Text>
@@ -138,11 +197,29 @@ const createStyles = (theme: any, deviceInfo: any) => StyleSheet.create({
   settingsSection: {
     marginBottom: rSpacing(32, 40, 48, deviceInfo.deviceType),
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: rSpacing(16, 20, 24, deviceInfo.deviceType),
+  },
   sectionTitle: {
     fontSize: rFontSize(18, 20, 22, deviceInfo.deviceType),
     fontWeight: '600',
     color: theme.colors.text,
-    marginBottom: rSpacing(16, 20, 24, deviceInfo.deviceType),
+  },
+  resetButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rSpacing(4, 6, 8, deviceInfo.deviceType),
+    padding: rSpacing(6, 8, 10, deviceInfo.deviceType),
+  },
+  resetButtonText: {
+    fontSize: rFontSize(14, 16, 18, deviceInfo.deviceType),
+    color: theme.colors.textSecondary,
+  },
+  colorCustomizationContainer: {
+    gap: rSpacing(8, 12, 16, deviceInfo.deviceType),
   },
   themeOptionsContainer: {
     gap: rSpacing(8, 12, 16, deviceInfo.deviceType),

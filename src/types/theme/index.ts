@@ -51,6 +51,14 @@ export interface Theme {
   isDark: boolean;
 }
 
+export interface CustomThemeColors {
+  textColor?: string;
+  primaryColor?: string;
+  secondaryColor?: string;
+  tabBarIconColor?: string;
+  tabBarIconActiveColor?: string;
+}
+
 export interface ThemeContextType {
   theme: Theme;
   themeMode: ThemeMode;
@@ -59,5 +67,10 @@ export interface ThemeContextType {
   isDark: boolean;
   navigationTheme?: any; // React Navigation theme
   variant?: 'light' | 'dark';
+  customColors: CustomThemeColors;
+  setCustomColors: (colors: CustomThemeColors) => void;
+  resetCustomColors: () => void;
+  tabBarIconColor?: string;
+  tabBarIconActiveColor?: string;
 }
 

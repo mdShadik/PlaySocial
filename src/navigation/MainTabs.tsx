@@ -2,6 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Home, Mic, Gamepad2, User } from 'lucide-react-native';
 import { useTheme } from '../context/ThemeContext';
+import { AnimatedTabBar } from '../components/navigation/AnimatedTabBar';
 import { FeedScreen } from '../screens/FeedScreen';
 import { VoiceScreen } from '../screens/VoiceScreen';
 import { PlayScreen } from '../screens/PlayScreen';
@@ -16,19 +17,11 @@ export const MainTabs: React.FC = () => {
 
   return (
     <Tab.Navigator
+      tabBar={(props) => <AnimatedTabBar {...props} />}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: tabBarIconActiveColor || theme.colors.primary,
         tabBarInactiveTintColor: tabBarIconColor || theme.colors.textSecondary,
-        tabBarStyle: {
-          backgroundColor: theme.colors.surface,
-          borderTopColor: theme.colors.border,
-          borderTopWidth: 1,
-        },
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
-        },
       }}
     >
       <Tab.Screen

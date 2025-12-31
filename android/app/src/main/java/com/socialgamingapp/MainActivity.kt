@@ -1,4 +1,4 @@
-package com.socialgameapp
+package com.socialgamingapp
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

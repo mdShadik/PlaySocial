@@ -1,4 +1,4 @@
-package com.socialgameapp
+package com.socialgamingapp
 
 import android.app.Application
 import com.facebook.react.PackageList

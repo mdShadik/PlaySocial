@@ -51,13 +51,15 @@ export interface Theme {
   isDark: boolean;
 }
 
-export interface CustomThemeColors {
+export type CustomThemeColors = {
   textColor?: string;
   primaryColor?: string;
   secondaryColor?: string;
-  tabBarIconColor?: string;
+  tabBarIconInactiveColor?: string;
   tabBarIconActiveColor?: string;
-}
+  tabBarIconActiveBgColor?: string;
+};
+
 
 export interface ThemeContextType {
   theme: Theme;

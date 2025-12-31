@@ -1,23 +1,46 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { Appearance } from 'react-native';
-import { DefaultTheme, DarkTheme } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ThemeMode, ThemeContextType, Theme, CustomThemeColors } from '../types/theme';
-import { lightThemeColors, darkThemeColors } from '../config/theme/colors';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+} from "react";
+import { Appearance } from "react-native";
+import { DefaultTheme, DarkTheme } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  ThemeMode,
+  ThemeContextType,
+  Theme,
+  CustomThemeColors,
+} from "../types/theme";
+import { lightThemeColors, darkThemeColors } from "../config/theme/colors";
 
-const THEME_STORAGE_KEY = '@socioplay:theme_mode';
-const CUSTOM_COLORS_STORAGE_KEY = '@socioplay:custom_colors';
+const THEME_STORAGE_KEY = "@socioplay:theme_mode";
+const CUSTOM_COLORS_STORAGE_KEY = "@socioplay:custom_colors";
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const getThemeColors = (isDark: boolean, customColors?: CustomThemeColors): ThemeColors => {
+/* ---------------------------------------------------- */
+/* Helpers */
+/* ---------------------------------------------------- */
+
+const getSystemTheme = (): boolean => {
+  return Appearance.getColorScheme() === "dark";
+};
+
+const getThemeColors = (
+  isDark: boolean,
+  customColors?: CustomThemeColors
+) => {
   const baseColors = isDark ? darkThemeColors : lightThemeColors;
-  
+
   if (!customColors || Object.keys(customColors).length === 0) {
     return baseColors;
   }
 
-  // Apply custom colors only in dark mode
+  // Apply custom colors ONLY in dark mode
   if (isDark) {
     return {
       ...baseColors,
@@ -30,96 +53,82 @@ const getThemeColors = (isDark: boolean, customColors?: CustomThemeColors): Them
   return baseColors;
 };
 
-const getSystemTheme = (): boolean => {
-  const systemColorScheme = Appearance.getColorScheme();
-  return systemColorScheme === 'dark';
-};
+/* ---------------------------------------------------- */
+/* Provider */
+/* ---------------------------------------------------- */
 
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [themeMode, setThemeModeState] = useState<ThemeMode>('dark'); // Default to dark mode
-  const [systemIsDark, setSystemIsDark] = useState<boolean>(getSystemTheme());
-  const [customColors, setCustomColorsState] = useState<CustomThemeColors>({});
+export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const [themeMode, setThemeModeState] = useState<ThemeMode>("dark");
+  const [systemIsDark, setSystemIsDark] = useState(getSystemTheme());
+  const [customColors, setCustomColorsState] =
+    useState<CustomThemeColors>({});
 
-  // Load saved theme preference and custom colors
+  /* ---------- Load stored theme ---------- */
+
   useEffect(() => {
     const loadTheme = async () => {
       try {
         const savedTheme = await AsyncStorage.getItem(THEME_STORAGE_KEY);
-        if (savedTheme && (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system')) {
-          setThemeModeState(savedTheme as ThemeMode);
+        if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "system") {
+          setThemeModeState(savedTheme);
         }
-        // If no saved theme, default to dark (already set in useState)
 
-        // Load custom colors
-        const savedCustomColors = await AsyncStorage.getItem(CUSTOM_COLORS_STORAGE_KEY);
+        const savedCustomColors = await AsyncStorage.getItem(
+          CUSTOM_COLORS_STORAGE_KEY
+        );
         if (savedCustomColors) {
-          try {
-            const parsed = JSON.parse(savedCustomColors);
-            setCustomColorsState(parsed);
-          } catch (e) {
-            console.error('Error parsing custom colors:', e);
-          }
+          setCustomColorsState(JSON.parse(savedCustomColors));
         }
-      } catch (error) {
-        console.error('Error loading theme preference:', error);
+      } catch (e) {
+        console.error("Theme load error:", e);
       }
     };
 
     loadTheme();
   }, []);
 
-  // Listen to system theme changes
+  /* ---------- Listen system theme ---------- */
+
   useEffect(() => {
-    const subscription = Appearance.addChangeListener(({ colorScheme }) => {
-      setSystemIsDark(colorScheme === 'dark');
+    const sub = Appearance.addChangeListener(({ colorScheme }) => {
+      setSystemIsDark(colorScheme === "dark");
     });
-
-    return () => subscription.remove();
+    return () => sub.remove();
   }, []);
 
-  // Save theme preference
+  /* ---------- Theme mode ---------- */
+
   const setThemeMode = useCallback(async (mode: ThemeMode) => {
-    try {
-      await AsyncStorage.setItem(THEME_STORAGE_KEY, mode);
-      setThemeModeState(mode);
-    } catch (error) {
-      console.error('Error saving theme preference:', error);
-    }
+    await AsyncStorage.setItem(THEME_STORAGE_KEY, mode);
+    setThemeModeState(mode);
   }, []);
 
-  // Toggle between light and dark (skips system)
   const toggleTheme = useCallback(() => {
-    const currentIsDark = themeMode === 'system' 
-      ? systemIsDark 
-      : themeMode === 'dark';
-    
-    setThemeMode(currentIsDark ? 'light' : 'dark');
+    const dark =
+      themeMode === "system" ? systemIsDark : themeMode === "dark";
+    setThemeMode(dark ? "light" : "dark");
   }, [themeMode, systemIsDark, setThemeMode]);
 
-  // Save custom colors
+  /* ---------- Custom colors ---------- */
+
   const setCustomColors = useCallback(async (colors: CustomThemeColors) => {
-    try {
-      await AsyncStorage.setItem(CUSTOM_COLORS_STORAGE_KEY, JSON.stringify(colors));
-      setCustomColorsState(colors);
-    } catch (error) {
-      console.error('Error saving custom colors:', error);
-    }
+    await AsyncStorage.setItem(
+      CUSTOM_COLORS_STORAGE_KEY,
+      JSON.stringify(colors)
+    );
+    setCustomColorsState(colors);
   }, []);
 
-  // Reset custom colors
   const resetCustomColors = useCallback(async () => {
-    try {
-      await AsyncStorage.removeItem(CUSTOM_COLORS_STORAGE_KEY);
-      setCustomColorsState({});
-    } catch (error) {
-      console.error('Error resetting custom colors:', error);
-    }
+    await AsyncStorage.removeItem(CUSTOM_COLORS_STORAGE_KEY);
+    setCustomColorsState({});
   }, []);
 
-  // Determine if we should use dark theme
-  const isDark = themeMode === 'system' ? systemIsDark : themeMode === 'dark';
-  
-  // Get current theme colors with custom overrides
+  /* ---------- Derived theme ---------- */
+
+  const isDark = themeMode === "system" ? systemIsDark : themeMode === "dark";
   const colors = getThemeColors(isDark, customColors);
 
   const theme: Theme = {
@@ -128,28 +137,45 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     isDark,
   };
 
-  // Create navigation theme
+  /* ---------- Navigation theme ---------- */
+
   const navigationTheme = useMemo(() => {
-    const baseTheme = isDark ? DarkTheme : DefaultTheme;
+    const base = isDark ? DarkTheme : DefaultTheme;
     return {
-      ...baseTheme,
+      ...base,
       colors: {
-        ...baseTheme.colors,
-        primary: theme.colors.primary,
-        background: theme.colors.background,
-        card: theme.colors.surface,
-        text: theme.colors.text,
-        border: theme.colors.border,
-        notification: theme.colors.accent,
+        ...base.colors,
+        primary: colors.primary,
+        background: colors.background,
+        card: colors.surface,
+        text: colors.text,
+        border: colors.border,
+        notification: colors.accent,
       },
     };
-  }, [isDark, theme.colors, customColors]);
+  }, [isDark, colors]);
 
-  // Get tab bar icon color (custom or default)
-  const tabBarIconColor = customColors.tabBarIconColor || (isDark ? '#AEAEB2' : '#666666');
-  
-  // Get tab bar active icon color (custom or default to primary)
-  const tabBarIconActiveColor = customColors.tabBarIconActiveColor || theme.colors.primary;
+  /* ---------------------------------------------------- */
+  /* Tab Bar Colors (FINAL & SAFE) */
+  /* ---------------------------------------------------- */
+
+  const DEFAULT_TAB_ICON_INACTIVE = isDark ? "#8E8E93" : "#666666";
+  const DEFAULT_TAB_ICON_ACTIVE = colors.primary;
+  const DEFAULT_TAB_ICON_ACTIVE_BG = isDark ? "#0A84FF" : colors.primary;
+
+  const tabBarIconInactiveColor =
+    customColors.tabBarIconInactiveColor?.trim() ||
+    DEFAULT_TAB_ICON_INACTIVE;
+
+  const tabBarIconActiveColor =
+    customColors.tabBarIconActiveColor?.trim() ||
+    DEFAULT_TAB_ICON_ACTIVE;
+
+  const tabBarIconActiveBgColor =
+    customColors.tabBarIconActiveBgColor?.trim() ||
+    DEFAULT_TAB_ICON_ACTIVE_BG;
+
+  /* ---------- Context value ---------- */
 
   const value: ThemeContextType = {
     theme,
@@ -158,21 +184,31 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     toggleTheme,
     isDark,
     navigationTheme,
+
     customColors,
     setCustomColors,
     resetCustomColors,
-    tabBarIconColor,
-    tabBarIconActiveColor,
-  } as ThemeContextType;
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+    tabBarIconInactiveColor,
+    tabBarIconActiveColor,
+    tabBarIconActiveBgColor,
+  };
+
+  return (
+    <ThemeContext.Provider value={value}>
+      {children}
+    </ThemeContext.Provider>
+  );
 };
+
+/* ---------------------------------------------------- */
+/* Hook */
+/* ---------------------------------------------------- */
 
 export const useTheme = (): ThemeContextType => {
-  const context = useContext(ThemeContext);
-  if (context === undefined) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+  const ctx = useContext(ThemeContext);
+  if (!ctx) {
+    throw new Error("useTheme must be used within ThemeProvider");
   }
-  return context;
+  return ctx;
 };
-

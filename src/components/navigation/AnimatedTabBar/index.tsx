@@ -1,200 +1,205 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
-import { BlurView } from '@react-native-community/blur';
+import React, { useEffect, useState } from "react";
+import { View, StyleSheet, TouchableOpacity, Platform } from "react-native";
+import { BlurView } from "@react-native-community/blur";
+import Svg, { Path } from "react-native-svg";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   withTiming,
-  interpolate,
-  Extrapolation,
-} from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { useTheme } from '../../../context/ThemeContext';
-import { useResponsive } from '../../../hooks/useResponsive';
-import { rSpacing, rFontSize, rValue } from '../../../utils/responsive';
+} from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import { useTheme } from "../../../context/ThemeContext";
+import { useResponsive } from "../../../hooks/useResponsive";
+import { rSpacing, rFontSize, rValue } from "../../../utils/responsive";
 
 const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
+
+const getValidColor = (color?: string, fallback = "#000") =>
+  color && color.trim() ? color : fallback;
 
 export const AnimatedTabBar: React.FC<BottomTabBarProps> = ({
   state,
   descriptors,
   navigation,
 }) => {
-  const { theme, tabBarIconColor, tabBarIconActiveColor } = useTheme();
+  const {
+    theme,
+    tabBarIconInactiveColor,
+    tabBarIconActiveColor,
+    tabBarIconActiveBgColor,
+  } = useTheme();
   const deviceInfo = useResponsive();
   const insets = useSafeAreaInsets();
-  const translateX = useSharedValue(0);
+
+  const primaryColor = getValidColor(theme.colors.primary, "#0A84FF");
+  const inactiveColor = getValidColor(tabBarIconInactiveColor, "#AEAEB2");
+  const activeColor = getValidColor(tabBarIconActiveColor, primaryColor);
+  const activeBgColor = getValidColor(tabBarIconActiveBgColor, primaryColor);
+
   const scaleValues = state.routes.map(() => useSharedValue(1));
-  const [tabLayouts, setTabLayouts] = React.useState<{ x: number; width: number }[]>([]);
+  const translateYValues = state.routes.map(() => useSharedValue(0));
+
+  const [tabLayouts, setTabLayouts] = useState<
+    { x: number; width: number; centerX: number }[]
+  >([]);
+  const [containerWidth, setContainerWidth] = useState(0);
+  const [curvedPath, setCurvedPath] = useState("");
 
   const styles = createStyles(theme, deviceInfo, insets);
 
-  useEffect(() => {
-    // Animate sliding indicator when layout is ready
-    if (tabLayouts.length === state.routes.length) {
-      const currentIndex = state.index;
-      const targetTab = tabLayouts[currentIndex];
-      if (targetTab) {
-        translateX.value = withSpring(targetTab.x, {
-          damping: 15,
-          stiffness: 150,
-          mass: 0.8,
-        });
-      }
-    }
-  }, [state.index, tabLayouts]);
+  /* ---------------- Icon Animation ---------------- */
 
   useEffect(() => {
-    // Animate icon scales
-    scaleValues.forEach((scale, index) => {
-      scale.value = withSpring(index === state.index ? 1.15 : 1, {
-        damping: 12,
-        stiffness: 200,
-      });
+    scaleValues.forEach((scale, i) => {
+      scale.value = withSpring(i === state.index ? 1.3 : 1);
+    });
+
+    translateYValues.forEach((ty, i) => {
+      ty.value = withSpring(
+        i === state.index ? -rValue(18, 20, 22, deviceInfo.deviceType) : 0
+      );
     });
   }, [state.index]);
 
-  const indicatorStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateX: translateX.value }],
-    };
-  });
+  /* ---------------- Curved Path ---------------- */
 
-  const onTabLayout = (index: number, event: any) => {
-    const { x, width } = event.nativeEvent.layout;
-    setTabLayouts((prev) => {
-      const newLayouts = [...prev];
-      newLayouts[index] = { x, width };
-      return newLayouts;
-    });
-  };
+  useEffect(() => {
+    if (!containerWidth || tabLayouts.length !== state.routes.length) {
+      setCurvedPath(`M 0 0 L ${containerWidth} 0`);
+      return;
+    }
 
-  const getIconScaleStyle = (index: number) => {
-    return useAnimatedStyle(() => {
-      return {
-        transform: [{ scale: scaleValues[index].value }],
-      };
-    });
-  };
+    const current = tabLayouts[state.index];
+    if (!current) return;
 
-  const getIconOpacityStyle = (index: number, isFocused: boolean) => {
-    return useAnimatedStyle(() => {
-      const opacity = isFocused ? 1 : 0.6;
-      return {
-        opacity: withTiming(opacity, { duration: 200 }),
-      };
-    });
-  };
+    const radius = rValue(50, 54, 58, deviceInfo.deviceType);
+    const depth = rValue(28, 32, 36, deviceInfo.deviceType);
+
+    const centerX = current.centerX;
+    const leftX = centerX - radius;
+    const rightX = centerX + radius;
+
+    setCurvedPath(`
+      M ${leftX} 0
+      C ${leftX + radius * 0.25} 0,
+        ${centerX - radius * 0.5} ${depth},
+        ${centerX} ${depth}
+      C ${centerX + radius * 0.5} ${depth},
+        ${rightX - radius * 0.25} 0,
+        ${rightX} 0
+    `);
+  }, [state.index, tabLayouts, containerWidth]);
+
+  /* ---------------- Render Tabs ---------------- */
+
+  const getIconStyle = (index: number) =>
+    useAnimatedStyle(() => ({
+      transform: [
+        { scale: scaleValues[index].value },
+        { translateY: translateYValues[index].value },
+      ],
+    }));
+
+  const getOpacityStyle = (focused: boolean) =>
+    useAnimatedStyle(() => ({
+      opacity: withTiming(focused ? 1 : 0.6),
+    }));
+
+  const getBackgroundStyle = (focused: boolean) =>
+    useAnimatedStyle(() => ({
+      backgroundColor: withTiming(focused ? activeBgColor : "transparent"),
+      shadowColor: focused ? activeBgColor : "transparent",
+      shadowOffset: focused ? { width: 0, height: 6 } : { width: 0, height: 0 },
+      shadowOpacity: focused ? 0.35 : 0,
+      shadowRadius: focused ? 10 : 0,
+      elevation: focused ? 10 : 0,
+    }));
 
   return (
-    <View style={styles.container}>
-      {/* Glass Effect Background */}
-      {Platform.OS === 'ios' ? (
+    <View
+      style={styles.container}
+      onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
+    >
+      {/* Background */}
+      {Platform.OS === "ios" ? (
         <BlurView
-          style={styles.blurView}
-          blurType={theme.isDark ? 'dark' : 'light'}
+          style={StyleSheet.absoluteFill}
+          blurType={theme.isDark ? "dark" : "light"}
           blurAmount={20}
-          reducedTransparencyFallbackColor={theme.colors.surface}
         />
       ) : (
         <View
           style={[
-            styles.blurView,
+            StyleSheet.absoluteFill,
             {
               backgroundColor: theme.isDark
-                ? 'rgba(28, 28, 30, 0.8)'
-                : 'rgba(255, 255, 255, 0.8)',
+                ? "rgba(28,28,30,0.85)"
+                : "rgba(255,255,255,0.85)",
             },
           ]}
         />
       )}
 
-      {/* Sliding Indicator */}
-      {tabLayouts.length === state.routes.length && tabLayouts[state.index] && (
-        <Animated.View
-          style={[
-            styles.indicator,
-            {
-              width: tabLayouts[state.index].width,
-              backgroundColor: tabBarIconActiveColor || theme.colors.primary,
-            },
-            indicatorStyle,
-          ]}
+      {/* Curved Border */}
+      <Svg
+        width={containerWidth}
+        height={rValue(28, 32, 36, deviceInfo.deviceType)}
+        style={styles.curvedBorder}
+      >
+        <Path
+          d={curvedPath}
+          fill="none"
+          stroke={theme.isDark ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.15)"}
+          strokeWidth={1.2}
         />
-      )}
+      </Svg>
 
-      {/* Tab Buttons */}
+      {/* Tabs */}
       <View style={styles.tabsContainer}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
-          const label =
-            options.tabBarLabel !== undefined
-              ? options.tabBarLabel
-              : options.title !== undefined
-              ? options.title
-              : route.name;
-
           const isFocused = state.index === index;
-
-          const onPress = () => {
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-
-            if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
-            }
-          };
-
-          const onLongPress = () => {
-            navigation.emit({
-              type: 'tabLongPress',
-              target: route.key,
-            });
-          };
-
-          const iconScaleStyle = getIconScaleStyle(index);
-          const iconOpacityStyle = getIconOpacityStyle(index, isFocused);
 
           return (
             <AnimatedTouchable
               key={route.key}
-              accessibilityRole="button"
-              accessibilityState={isFocused ? { selected: true } : {}}
-              accessibilityLabel={options.tabBarAccessibilityLabel}
-              testID={options.tabBarTestID}
-              onPress={onPress}
-              onLongPress={onLongPress}
-              onLayout={(event) => onTabLayout(index, event)}
-              style={[styles.tabButton]}
-              activeOpacity={0.7}
+              onPress={() => navigation.navigate(route.name)}
+              onLayout={(e) => {
+                const { x, width } = e.nativeEvent.layout;
+                setTabLayouts((prev) => {
+                  const next = [...prev];
+                  next[index] = { x, width, centerX: x + width / 2 };
+                  return next;
+                });
+              }}
+              style={styles.tabButton}
             >
-              <Animated.View style={[styles.iconContainer, iconScaleStyle, iconOpacityStyle]}>
-                {options.tabBarIcon &&
-                  options.tabBarIcon({
-                    focused: isFocused,
-                    color: isFocused
-                      ? tabBarIconActiveColor || theme.colors.primary
-                      : tabBarIconColor || theme.colors.textSecondary,
-                    size: rValue(24, 26, 28, deviceInfo.deviceType),
-                  })}
+              <Animated.View
+                style={[
+                  styles.iconContainer,
+                  styles.activeIconWrapper,
+                  getIconStyle(index),
+                  getOpacityStyle(isFocused),
+                  getBackgroundStyle(isFocused),
+                ]}
+              >
+                {options.tabBarIcon?.({
+                  focused: isFocused,
+                  color: isFocused ? activeColor : inactiveColor,
+                  size: rValue(24, 26, 28, deviceInfo.deviceType),
+                })}
               </Animated.View>
+
               <Animated.Text
                 style={[
                   styles.label,
-                  {
-                    color: isFocused
-                      ? tabBarIconActiveColor || theme.colors.primary
-                      : tabBarIconColor || theme.colors.textSecondary,
-                  },
-                  iconOpacityStyle,
+                  { color: isFocused ? activeColor : inactiveColor },
+                  getOpacityStyle(isFocused),
                 ]}
               >
-                {label}
+                {options.title ?? route.name}
               </Animated.Text>
             </AnimatedTouchable>
           );
@@ -204,52 +209,47 @@ export const AnimatedTabBar: React.FC<BottomTabBarProps> = ({
   );
 };
 
+/* ---------------- Styles ---------------- */
+
 const createStyles = (theme: any, deviceInfo: any, insets: any) =>
   StyleSheet.create({
     container: {
-      position: 'absolute',
+      position: "absolute",
       bottom: 0,
       left: 0,
       right: 0,
-      height: rValue(60, 70, 80, deviceInfo.deviceType) + insets.bottom,
+      height: rValue(64, 72, 80, deviceInfo.deviceType) + insets.bottom,
       paddingBottom: insets.bottom,
-      overflow: 'hidden',
+      overflow: "visible",
     },
-    blurView: {
-      ...StyleSheet.absoluteFillObject,
-      borderTopWidth: 1,
-      borderTopColor: theme.isDark
-        ? 'rgba(255, 255, 255, 0.1)'
-        : 'rgba(0, 0, 0, 0.1)',
+    curvedBorder: {
+      position: "absolute",
+      top: rValue(6, 8, 10, deviceInfo.deviceType),
+      left: 0,
     },
     tabsContainer: {
-      flexDirection: 'row',
-      height: rValue(60, 70, 80, deviceInfo.deviceType),
-      alignItems: 'center',
-      justifyContent: 'space-around',
-      paddingHorizontal: rSpacing(8, 12, 16, deviceInfo.deviceType),
+      flexDirection: "row",
+      height: rValue(64, 72, 80, deviceInfo.deviceType),
+      alignItems: "center",
+      justifyContent: "space-around",
+      overflow: "visible",
     },
     tabButton: {
       flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingVertical: rSpacing(8, 10, 12, deviceInfo.deviceType),
+      alignItems: "center",
+      justifyContent: "center",
     },
     iconContainer: {
-      marginBottom: rSpacing(2, 4, 6, deviceInfo.deviceType),
+      marginBottom: 4,
+      alignItems: "center",
+      justifyContent: "center",
     },
     label: {
       fontSize: rFontSize(10, 12, 14, deviceInfo.deviceType),
-      fontWeight: '600',
-      textAlign: 'center',
+      fontWeight: "600",
     },
-    indicator: {
-      position: 'absolute',
-      bottom: insets.bottom + rValue(58, 68, 78, deviceInfo.deviceType),
-      height: rValue(3, 4, 5, deviceInfo.deviceType),
-      borderRadius: rValue(2, 3, 4, deviceInfo.deviceType),
-      backgroundColor: theme.colors.primary,
-      left: 0,
+    activeIconWrapper: {
+      padding: rValue(10, 12, 14, deviceInfo.deviceType),
+      borderRadius: 999,
     },
   });
-

@@ -26,11 +26,11 @@ export const AuthScreen: React.FC<RootScreenProps<Paths.Login | Paths.Landing>> 
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.title}>Welcome to Social Game App</Text>
-        <Text style={styles.subtitle}>Sign in to get started</Text>
-        
-        <View style={styles.buttonContainer}>
-          <GoogleSignInButton />
+      <Text style={styles.title}>Welcome to Social Game App</Text>
+      <Text style={styles.subtitle}>Sign in to get started</Text>
+      
+      <View style={styles.buttonContainer}>
+        <GoogleSignInButton />
         </View>
       </View>
     </View>

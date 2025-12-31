@@ -25,9 +25,9 @@ const AppContent: React.FC = () => {
 const App: React.FC = () => {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <AppContent />
-      </AuthProvider>
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
     </ThemeProvider>
   );
 };

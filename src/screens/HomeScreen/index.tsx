@@ -17,18 +17,18 @@ export const HomeScreen: React.FC<RootScreenProps<Paths.Home>> = () => {
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.title}>Welcome!</Text>
-        
-        {user?.photoURL && (
-          <Image source={{ uri: user.photoURL }} style={styles.avatar} />
-        )}
-        
-        <Text style={styles.name}>{user?.displayName || 'User'}</Text>
-        <Text style={styles.email}>{user?.email}</Text>
-        
-        <TouchableOpacity style={styles.signOutButton} onPress={signOut}>
-          <Text style={styles.signOutText}>Sign Out</Text>
-        </TouchableOpacity>
+      <Text style={styles.title}>Welcome!</Text>
+      
+      {user?.photoURL && (
+        <Image source={{ uri: user.photoURL }} style={styles.avatar} />
+      )}
+      
+      <Text style={styles.name}>{user?.displayName || 'User'}</Text>
+      <Text style={styles.email}>{user?.email}</Text>
+      
+      <TouchableOpacity style={styles.signOutButton} onPress={signOut}>
+        <Text style={styles.signOutText}>Sign Out</Text>
+      </TouchableOpacity>
       </View>
     </View>
   );

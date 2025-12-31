@@ -19,7 +19,7 @@ const getSystemTheme = (): boolean => {
 };
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [themeMode, setThemeModeState] = useState<ThemeMode>('system');
+  const [themeMode, setThemeModeState] = useState<ThemeMode>('dark'); // Default to dark mode
   const [systemIsDark, setSystemIsDark] = useState<boolean>(getSystemTheme());
 
   // Load saved theme preference
@@ -30,6 +30,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (savedTheme && (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system')) {
           setThemeModeState(savedTheme as ThemeMode);
         }
+        // If no saved theme, default to dark (already set in useState)
       } catch (error) {
         console.error('Error loading theme preference:', error);
       }
